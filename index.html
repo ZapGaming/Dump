@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ma — Algorithmic Zen Music</title>
+  <meta name="description" content="Generative zen soundscapes shaped by quiet algorithms. Open the page and listen." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --mist: #d8e4df;
+      --fog: #eef4f1;
+      --moss: #5f7a6a;
+      --deep: #2c3f38;
+      --water: #6a8f8c;
+      --stone: #8a7f6e;
+      --ink: #1e2a26;
+      --soft: rgba(30, 42, 38, 0.55);
+      --line: rgba(44, 63, 56, 0.14);
+      --glow: rgba(106, 143, 140, 0.35);
+      --font-display: "Shippori Mincho", "Songti SC", serif;
+      --font-body: "Zen Kaku Gothic New", "Hiragino Sans", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: var(--font-body);
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 90% 60% at 70% 15%, rgba(106, 143, 140, 0.28), transparent 55%),
+        radial-gradient(ellipse 70% 50% at 15% 80%, rgba(95, 122, 106, 0.22), transparent 50%),
+        linear-gradient(165deg, #e7efeb 0%, #d5e2dc 38%, #c5d5cf 72%, #b7c9c4 100%);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.35;
+      background-image:
+        repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 2px,
+          rgba(255, 255, 255, 0.03) 2px,
+          rgba(255, 255, 255, 0.03) 3px
+        );
+      z-index: 0;
+    }
+
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: clamp(1.5rem, 4vw, 3rem);
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    #field {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 0;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      max-width: 36rem;
+      animation: rise 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(28px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .brand {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(5.5rem, 18vw, 10rem);
+      line-height: 0.9;
+      letter-spacing: 0.08em;
+      color: var(--deep);
+      text-shadow: 0 0 60px rgba(238, 244, 241, 0.7);
+      animation: breath 7s ease-in-out infinite;
+    }
+
+    @keyframes breath {
+      0%, 100% { opacity: 0.92; letter-spacing: 0.08em; }
+      50% { opacity: 1; letter-spacing: 0.12em; }
+    }
+
+    .headline {
+      margin-top: 1.25rem;
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: clamp(1.15rem, 2.6vw, 1.55rem);
+      letter-spacing: 0.04em;
+      color: var(--deep);
+    }
+
+    .lede {
+      margin: 0.85rem auto 0;
+      max-width: 26rem;
+      font-weight: 300;
+      font-size: 1rem;
+      line-height: 1.65;
+      color: var(--soft);
+    }
+
+    .cta-row {
+      margin-top: 2.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .btn {
+      appearance: none;
+      border: none;
+      cursor: pointer;
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      padding: 0.95rem 1.75rem;
+      transition: transform 0.35s ease, background 0.35s ease, color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .btn-primary {
+      background: var(--deep);
+      color: var(--fog);
+      box-shadow: 0 12px 32px rgba(44, 63, 56, 0.22);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      background: #243530;
+      box-shadow: 0 16px 40px rgba(44, 63, 56, 0.28);
+    }
+
+    .btn-primary.is-playing {
+      background: var(--moss);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--deep);
+      border-bottom: 1px solid var(--line);
+      padding-left: 0.35rem;
+      padding-right: 0.35rem;
+      border-radius: 0;
+    }
+
+    .btn-ghost:hover {
+      color: var(--water);
+      border-bottom-color: var(--water);
+    }
+
+    .status {
+      margin-top: 1.35rem;
+      min-height: 1.25rem;
+      font-size: 0.8rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--moss);
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+
+    .status.visible {
+      opacity: 1;
+    }
+
+    .studio {
+      position: relative;
+      z-index: 1;
+      padding: clamp(3.5rem, 8vw, 6.5rem) clamp(1.25rem, 4vw, 3rem) 5rem;
+      max-width: 52rem;
+      margin: 0 auto;
+    }
+
+    .studio-header {
+      margin-bottom: 2.5rem;
+      max-width: 28rem;
+      animation: rise 1.2s 0.15s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .studio-header h2 {
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: clamp(1.75rem, 4vw, 2.35rem);
+      color: var(--deep);
+      letter-spacing: 0.02em;
+    }
+
+    .studio-header p {
+      margin-top: 0.75rem;
+      font-weight: 300;
+      line-height: 1.7;
+      color: var(--soft);
+    }
+
+    .controls {
+      display: grid;
+      gap: 1.75rem;
+    }
+
+    .control {
+      display: grid;
+      gap: 0.65rem;
+    }
+
+    .control-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+    }
+
+    .control label {
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--moss);
+    }
+
+    .control .value {
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      color: var(--deep);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 2px;
+      background: var(--line);
+      border-radius: 0;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--deep);
+      border: 2px solid var(--fog);
+      box-shadow: 0 0 0 4px var(--glow);
+      transition: transform 0.2s ease;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--deep);
+      border: 2px solid var(--fog);
+      box-shadow: 0 0 0 4px var(--glow);
+    }
+
+    input[type="range"]:hover::-webkit-slider-thumb {
+      transform: scale(1.12);
+    }
+
+    .modes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-top: 0.25rem;
+    }
+
+    .mode {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--deep);
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      padding: 0.65rem 1rem;
+      cursor: pointer;
+      transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+    }
+
+    .mode:hover {
+      border-color: var(--water);
+    }
+
+    .mode.active {
+      background: rgba(44, 63, 56, 0.08);
+      border-color: var(--moss);
+      color: var(--deep);
+    }
+
+    .footer-note {
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--line);
+      font-size: 0.85rem;
+      font-weight: 300;
+      color: var(--soft);
+      line-height: 1.6;
+    }
+
+    @media (max-width: 540px) {
+      .cta-row {
+        flex-direction: column;
+      }
+
+      .btn-primary {
+        width: min(100%, 16rem);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="hero" aria-label="Ma generative zen music">
+      <canvas id="field" aria-hidden="true"></canvas>
+      <div class="hero-content">
+        <h1 class="brand">Ma</h1>
+        <p class="headline">Stillness, composed by chance</p>
+        <p class="lede">Quiet algorithms breathe drones, sparse bells, and water-soft textures into an endless zen soundscape.</p>
+        <div class="cta-row">
+          <button type="button" class="btn btn-primary" id="playBtn" aria-pressed="false">Begin listening</button>
+          <a class="btn btn-ghost" href="#studio">Shape the silence</a>
+          <a class="btn btn-ghost" id="downloadLink" href="index.html" download="ma-zen-music.html">Download HTML</a>
+        </div>
+        <p class="status" id="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="studio" id="studio">
+      <div class="studio-header">
+        <h2>Shape the silence</h2>
+        <p>Tune density, breath, and color. The engine keeps inventing—you only set the weather.</p>
+      </div>
+
+      <div class="controls">
+        <div class="control">
+          <div class="control-top">
+            <label for="density">Note density</label>
+            <span class="value" id="densityVal">Sparse</span>
+          </div>
+          <input type="range" id="density" min="0" max="100" value="32" />
+        </div>
+
+        <div class="control">
+          <div class="control-top">
+            <label for="breath">Breath tempo</label>
+            <span class="value" id="breathVal">Slow</span>
+          </div>
+          <input type="range" id="breath" min="0" max="100" value="28" />
+        </div>
+
+        <div class="control">
+          <div class="control-top">
+            <label for="depth">Drone depth</label>
+            <span class="value" id="depthVal">Soft</span>
+          </div>
+          <input type="range" id="depth" min="0" max="100" value="55" />
+        </div>
+
+        <div class="control">
+          <div class="control-top">
+            <label for="texture">Water texture</label>
+            <span class="value" id="textureVal">Mist</span>
+          </div>
+          <input type="range" id="texture" min="0" max="100" value="40" />
+        </div>
+
+        <div class="control">
+          <label>Scale color</label>
+          <div class="modes" role="group" aria-label="Musical scale">
+            <button type="button" class="mode active" data-scale="yo">Yo</button>
+            <button type="button" class="mode" data-scale="in">In</button>
+            <button type="button" class="mode" data-scale="hirajoshi">Hirajoshi</button>
+            <button type="button" class="mode" data-scale="pentatonic">Pentatonic</button>
+          </div>
+        </div>
+      </div>
+
+      <p class="footer-note">
+        Built with the Web Audio API. Melodies wander a Markov chain over traditional Japanese and pentatonic scales;
+        drones drift with slow LFOs; filtered noise sketches water and wind. No samples—only algorithms.
+      </p>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const SCALES = {
+        yo: [0, 2, 5, 7, 9],
+        in: [0, 1, 5, 7, 8],
+        hirajoshi: [0, 2, 3, 7, 8],
+        pentatonic: [0, 2, 4, 7, 9],
+      };
+
+      const ROOT = 55;
+      const MARKOV = [
+        [0.15, 0.35, 0.25, 0.15, 0.1],
+        [0.25, 0.1, 0.3, 0.25, 0.1],
+        [0.2, 0.25, 0.1, 0.3, 0.15],
+        [0.15, 0.2, 0.3, 0.1, 0.25],
+        [0.3, 0.15, 0.2, 0.25, 0.1],
+      ];
+
+      const state = {
+        playing: false,
+        scale: "yo",
+        density: 0.32,
+        breath: 0.28,
+        depth: 0.55,
+        texture: 0.4,
+        degree: 0,
+        nextNoteAt: 0,
+        nextBellAt: 0,
+        audio: null,
+        visualEnergy: 0,
+        ripples: [],
+      };
+
+      const playBtn = document.getElementById("playBtn");
+      const statusEl = document.getElementById("status");
+      const canvas = document.getElementById("field");
+      const ctx = canvas.getContext("2d");
+
+      const densityInput = document.getElementById("density");
+      const breathInput = document.getElementById("breath");
+      const depthInput = document.getElementById("depth");
+      const textureInput = document.getElementById("texture");
+
+      function midiToFreq(midi) {
+        return 440 * Math.pow(2, (midi - 69) / 12);
+      }
+
+      function pickMarkov(from) {
+        const row = MARKOV[from];
+        let r = Math.random();
+        for (let i = 0; i < row.length; i++) {
+          r -= row[i];
+          if (r <= 0) return i;
+        }
+        return row.length - 1;
+      }
+
+      function densityLabel(v) {
+        if (v < 25) return "Very sparse";
+        if (v < 45) return "Sparse";
+        if (v < 70) return "Balanced";
+        return "Flowing";
+      }
+
+      function breathLabel(v) {
+        if (v < 25) return "Very slow";
+        if (v < 50) return "Slow";
+        if (v < 75) return "Moderate";
+        return "Quick";
+      }
+
+      function depthLabel(v) {
+        if (v < 30) return "Whisper";
+        if (v < 60) return "Soft";
+        if (v < 80) return "Warm";
+        return "Deep";
+      }
+
+      function textureLabel(v) {
+        if (v < 25) return "Still air";
+        if (v < 50) return "Mist";
+        if (v < 75) return "Brook";
+        return "Rain";
+      }
+
+      function syncLabels() {
+        document.getElementById("densityVal").textContent = densityLabel(state.density * 100);
+        document.getElementById("breathVal").textContent = breathLabel(state.breath * 100);
+        document.getElementById("depthVal").textContent = depthLabel(state.depth * 100);
+        document.getElementById("textureVal").textContent = textureLabel(state.texture * 100);
+      }
+
+      function createNoiseBuffer(ac, seconds = 2) {
+        const length = Math.floor(ac.sampleRate * seconds);
+        const buffer = ac.createBuffer(1, length, ac.sampleRate);
+        const data = buffer.getChannelData(0);
+        let last = 0;
+        for (let i = 0; i < length; i++) {
+          const white = Math.random() * 2 - 1;
+          last = (last + 0.02 * white) / 1.02;
+          data[i] = last * 3.5;
+        }
+        return buffer;
+      }
+
+      function initAudio() {
+        const ac = new (window.AudioContext || window.webkitAudioContext)();
+        const master = ac.createGain();
+        master.gain.value = 0.0001;
+        master.connect(ac.destination);
+
+        const compressor = ac.createDynamicsCompressor();
+        compressor.threshold.value = -24;
+        compressor.knee.value = 18;
+        compressor.ratio.value = 3;
+        compressor.attack.value = 0.05;
+        compressor.release.value = 0.35;
+        compressor.connect(master);
+
+        const bus = ac.createGain();
+        bus.gain.value = 0.9;
+        bus.connect(compressor);
+
+        const droneGain = ac.createGain();
+        droneGain.gain.value = 0.18 * state.depth;
+        droneGain.connect(bus);
+
+        const melodyGain = ac.createGain();
+        melodyGain.gain.value = 0.22;
+        melodyGain.connect(bus);
+
+        const bellGain = ac.createGain();
+        bellGain.gain.value = 0.14;
+        bellGain.connect(bus);
+
+        const noiseGain = ac.createGain();
+        noiseGain.gain.value = 0.035 * state.texture;
+        noiseGain.connect(bus);
+
+        const drones = [0, 7, 12].map((interval, i) => {
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          const filter = ac.createBiquadFilter();
+          filter.type = "lowpass";
+          filter.frequency.value = 420 + i * 80;
+          filter.Q.value = 0.7;
+          osc.type = i === 0 ? "sine" : "triangle";
+          osc.frequency.value = midiToFreq(ROOT + interval);
+          gain.gain.value = i === 0 ? 0.55 : 0.22;
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(droneGain);
+          osc.start();
+          return { osc, gain, filter, base: ROOT + interval };
+        });
+
+        const lfo = ac.createOscillator();
+        const lfoGain = ac.createGain();
+        lfo.frequency.value = 0.05;
+        lfoGain.gain.value = 6;
+        lfo.connect(lfoGain);
+        lfoGain.connect(drones[0].osc.frequency);
+        lfo.start();
+
+        const noiseSrc = ac.createBufferSource();
+        noiseSrc.buffer = createNoiseBuffer(ac, 3);
+        noiseSrc.loop = true;
+        const noiseFilter = ac.createBiquadFilter();
+        noiseFilter.type = "bandpass";
+        noiseFilter.frequency.value = 680;
+        noiseFilter.Q.value = 0.55;
+        const noiseLfo = ac.createOscillator();
+        const noiseLfoGain = ac.createGain();
+        noiseLfo.frequency.value = 0.07;
+        noiseLfoGain.gain.value = 180;
+        noiseLfo.connect(noiseLfoGain);
+        noiseLfoGain.connect(noiseFilter.frequency);
+        noiseSrc.connect(noiseFilter);
+        noiseFilter.connect(noiseGain);
+        noiseSrc.start();
+        noiseLfo.start();
+
+        return {
+          ac,
+          master,
+          bus,
+          droneGain,
+          melodyGain,
+          bellGain,
+          noiseGain,
+          drones,
+          lfo,
+          noiseFilter,
+        };
+      }
+
+      function playTone(freq, when, dur, type = "sine", gainNode) {
+        const { ac } = state.audio;
+        const osc = ac.createOscillator();
+        const env = ac.createGain();
+        const filter = ac.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.value = Math.min(2800, freq * 4.5);
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, when);
+        env.gain.setValueAtTime(0.0001, when);
+        env.gain.exponentialRampToValueAtTime(0.35, when + 0.08);
+        env.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+        osc.connect(filter);
+        filter.connect(env);
+        env.connect(gainNode);
+        osc.start(when);
+        osc.stop(when + dur + 0.05);
+      }
+
+      function playBell(freq, when) {
+        const { ac, bellGain } = state.audio;
+        const partials = [1, 2.01, 2.98, 4.05];
+        const amps = [0.5, 0.22, 0.12, 0.06];
+        partials.forEach((p, i) => {
+          const osc = ac.createOscillator();
+          const env = ac.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq * p, when);
+          env.gain.setValueAtTime(0.0001, when);
+          env.gain.exponentialRampToValueAtTime(amps[i], when + 0.01);
+          env.gain.exponentialRampToValueAtTime(0.0001, when + 2.8 + i * 0.4);
+          osc.connect(env);
+          env.connect(bellGain);
+          osc.start(when);
+          osc.stop(when + 3.5 + i * 0.4);
+        });
+        spawnRipple(0.55 + Math.random() * 0.3, 0.4 + Math.random() * 0.25, 1.2);
+        state.visualEnergy = Math.min(1, state.visualEnergy + 0.35);
+      }
+
+      function schedule() {
+        if (!state.playing || !state.audio) return;
+        const { ac, melodyGain, droneGain, noiseGain, drones } = state.audio;
+        const now = ac.currentTime;
+
+        droneGain.gain.setTargetAtTime(0.08 + state.depth * 0.22, now, 0.4);
+        noiseGain.gain.setTargetAtTime(0.01 + state.texture * 0.055, now, 0.5);
+        state.audio.lfo.frequency.setTargetAtTime(0.03 + state.breath * 0.08, now, 0.5);
+
+        drones.forEach((d, i) => {
+          const cents = Math.sin(now * (0.04 + i * 0.01)) * (3 + state.breath * 5);
+          d.osc.detune.setTargetAtTime(cents, now, 0.2);
+        });
+
+        const gapBase = 1.8 - state.density * 1.35;
+        const tempo = 0.85 + (1 - state.breath) * 1.6;
+
+        if (state.nextNoteAt === 0) state.nextNoteAt = now + 0.4;
+        if (state.nextBellAt === 0) state.nextBellAt = now + 2.5;
+
+        while (state.nextNoteAt < now + 1.25) {
+          const restChance = 0.55 - state.density * 0.4;
+          if (Math.random() > restChance) {
+            state.degree = pickMarkov(state.degree);
+            const scale = SCALES[state.scale];
+            const octave = Math.random() < 0.28 ? 12 : Math.random() < 0.12 ? 24 : 0;
+            const midi = ROOT + 12 + scale[state.degree] + octave;
+            const freq = midiToFreq(midi);
+            const dur = (1.2 + Math.random() * 2.4) * tempo;
+            const type = Math.random() < 0.7 ? "sine" : "triangle";
+            playTone(freq, state.nextNoteAt, dur, type, melodyGain);
+            spawnRipple(0.3 + Math.random() * 0.45, 0.35 + Math.random() * 0.4, 0.55);
+            state.visualEnergy = Math.min(1, state.visualEnergy + 0.12);
+          }
+          const gap = (gapBase + Math.random() * 1.8) * tempo;
+          state.nextNoteAt += Math.max(0.45, gap);
+        }
+
+        while (state.nextBellAt < now + 1.25) {
+          if (Math.random() < 0.35 + state.density * 0.25) {
+            const scale = SCALES[state.scale];
+            const deg = Math.floor(Math.random() * scale.length);
+            const midi = ROOT + 24 + scale[deg];
+            playBell(midiToFreq(midi), state.nextBellAt);
+          }
+          state.nextBellAt += (4.5 + Math.random() * 6) * tempo;
+        }
+
+        requestAnimationFrame(schedule);
+      }
+
+      async function start() {
+        if (!state.audio) state.audio = initAudio();
+        const { ac, master } = state.audio;
+        if (ac.state === "suspended") await ac.resume();
+        const now = ac.currentTime;
+        master.gain.cancelScheduledValues(now);
+        master.gain.setValueAtTime(master.gain.value, now);
+        master.gain.linearRampToValueAtTime(0.85, now + 2.2);
+        state.playing = true;
+        state.nextNoteAt = now + 0.6;
+        state.nextBellAt = now + 3;
+        playBtn.textContent = "Pause silence";
+        playBtn.classList.add("is-playing");
+        playBtn.setAttribute("aria-pressed", "true");
+        statusEl.textContent = "Listening · generative";
+        statusEl.classList.add("visible");
+        schedule();
+      }
+
+      function stop() {
+        if (!state.audio) return;
+        const { ac, master } = state.audio;
+        const now = ac.currentTime;
+        master.gain.cancelScheduledValues(now);
+        master.gain.setValueAtTime(master.gain.value, now);
+        master.gain.linearRampToValueAtTime(0.0001, now + 1.4);
+        state.playing = false;
+        playBtn.textContent = "Begin listening";
+        playBtn.classList.remove("is-playing");
+        playBtn.setAttribute("aria-pressed", "false");
+        statusEl.textContent = "Paused";
+      }
+
+      playBtn.addEventListener("click", () => {
+        if (state.playing) stop();
+        else start().catch(() => {
+          statusEl.textContent = "Audio blocked — tap again";
+          statusEl.classList.add("visible");
+        });
+      });
+
+      densityInput.addEventListener("input", (e) => {
+        state.density = Number(e.target.value) / 100;
+        syncLabels();
+      });
+      breathInput.addEventListener("input", (e) => {
+        state.breath = Number(e.target.value) / 100;
+        syncLabels();
+      });
+      depthInput.addEventListener("input", (e) => {
+        state.depth = Number(e.target.value) / 100;
+        syncLabels();
+        if (state.audio) {
+          state.audio.droneGain.gain.setTargetAtTime(
+            0.08 + state.depth * 0.22,
+            state.audio.ac.currentTime,
+            0.3
+          );
+        }
+      });
+      textureInput.addEventListener("input", (e) => {
+        state.texture = Number(e.target.value) / 100;
+        syncLabels();
+        if (state.audio) {
+          state.audio.noiseGain.gain.setTargetAtTime(
+            0.01 + state.texture * 0.055,
+            state.audio.ac.currentTime,
+            0.3
+          );
+        }
+      });
+
+      document.querySelectorAll(".mode").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".mode").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.scale = btn.dataset.scale;
+          state.degree = 0;
+        });
+      });
+
+      /* ——— Visual field ——— */
+      let w = 0;
+      let h = 0;
+      let dpr = 1;
+      const particles = [];
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = canvas.clientWidth;
+        h = canvas.clientHeight;
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function spawnRipple(nx, ny, strength) {
+        state.ripples.push({
+          x: nx * w,
+          y: ny * h,
+          r: 8,
+          max: 80 + strength * 140,
+          alpha: 0.28 * strength,
+          strength,
+        });
+        if (state.ripples.length > 18) state.ripples.shift();
+      }
+
+      function seedParticles() {
+        particles.length = 0;
+        const count = Math.floor((w * h) / 18000);
+        for (let i = 0; i < count; i++) {
+          particles.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            r: 0.6 + Math.random() * 1.8,
+            vx: (Math.random() - 0.5) * 0.15,
+            vy: -0.05 - Math.random() * 0.12,
+            a: 0.08 + Math.random() * 0.18,
+          });
+        }
+      }
+
+      function draw(t) {
+        const time = t * 0.001;
+        ctx.clearRect(0, 0, w, h);
+
+        const g = ctx.createRadialGradient(
+          w * 0.65,
+          h * 0.28,
+          40,
+          w * 0.5,
+          h * 0.55,
+          Math.max(w, h) * 0.75
+        );
+        g.addColorStop(0, "rgba(238, 244, 241, 0.55)");
+        g.addColorStop(0.45, "rgba(190, 210, 202, 0.25)");
+        g.addColorStop(1, "rgba(140, 168, 160, 0.08)");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+
+        // Soft breathing orb
+        const pulse = 0.5 + 0.5 * Math.sin(time * (0.4 + state.breath * 0.5));
+        const energy = state.visualEnergy;
+        const orbR = Math.min(w, h) * (0.18 + energy * 0.06 + pulse * 0.02);
+        const orb = ctx.createRadialGradient(w * 0.5, h * 0.48, 0, w * 0.5, h * 0.48, orbR);
+        orb.addColorStop(0, `rgba(255, 255, 255, ${0.35 + energy * 0.2})`);
+        orb.addColorStop(0.35, `rgba(170, 196, 188, ${0.22 + energy * 0.12})`);
+        orb.addColorStop(1, "rgba(170, 196, 188, 0)");
+        ctx.fillStyle = orb;
+        ctx.beginPath();
+        ctx.arc(w * 0.5, h * 0.48, orbR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Ripples
+        state.ripples.forEach((r) => {
+          r.r += 0.9 + r.strength * 0.6;
+          r.alpha *= 0.985;
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(44, 63, 56, ${Math.max(0, r.alpha)})`;
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        });
+        state.ripples = state.ripples.filter((r) => r.r < r.max && r.alpha > 0.02);
+
+        // Floating mist particles
+        particles.forEach((p) => {
+          p.x += p.vx + Math.sin(time + p.y * 0.01) * 0.08;
+          p.y += p.vy;
+          if (p.y < -10) {
+            p.y = h + 10;
+            p.x = Math.random() * w;
+          }
+          if (p.x < -10) p.x = w + 10;
+          if (p.x > w + 10) p.x = -10;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(44, 63, 56, ${p.a})`;
+          ctx.fill();
+        });
+
+        state.visualEnergy *= 0.985;
+        requestAnimationFrame(draw);
+      }
+
+      window.addEventListener("resize", () => {
+        resize();
+        seedParticles();
+      });
+
+      resize();
+      seedParticles();
+      requestAnimationFrame(draw);
+      syncLabels();
+
+      // Gentle idle ripple
+      setInterval(() => {
+        if (!state.playing && Math.random() < 0.45) {
+          spawnRipple(0.25 + Math.random() * 0.5, 0.35 + Math.random() * 0.35, 0.35);
+        }
+      }, 2200);
+    })();
+  </script>
+</body>
+</html>
